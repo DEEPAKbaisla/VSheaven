@@ -1,6 +1,6 @@
 "use client";
 
-import { BedSingle, Calendar, Cog, LayoutDashboard, ChevronRight, PlusCircle } from "lucide-react";
+import { BedSingle, Calendar, Cog, LayoutDashboard, ChevronRight, PlusCircle, DollarSign } from "lucide-react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -20,6 +20,11 @@ const routes = [
     label: "Add Room",
     icon: PlusCircle,
     href: "/admin/rooms/new",
+  },
+  {
+    label: "Pricing",
+    icon: DollarSign,
+    href: "/admin/pricing",
   },
   {
     label: "Bookings",

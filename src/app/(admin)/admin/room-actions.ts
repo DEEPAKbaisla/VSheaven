@@ -4,10 +4,13 @@ import { auth } from "@/auth";
 import { ADMIN_EMAIL } from "@/lib/constants";
 import { prisma } from "@/lib/prisma/client";
 import { revalidatePath } from "next/cache";
-import { writeFile, mkdir, unlink } from "fs/promises";
-import path from "path";
+import { v2 as cloudinary } from "cloudinary";
 
-const UPLOAD_DIR = "public/uploads/rooms";
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
 
 async function requireAdmin() {
   const session = await auth();
@@ -18,17 +21,70 @@ async function requireAdmin() {
   return session;
 }
 
+async function uploadToCloudinary(file: File, folder: string = "vsheaven/rooms"): Promise<string> {
+  const buffer = Buffer.from(await file.arrayBuffer());
+  return new Promise((resolve, reject) => {
+    const uploadStream = cloudinary.uploader.upload_stream(
+      {
+        folder,
+        resource_type: "image",
+        transformation: [
+          { quality: "auto:good" },
+          { fetch_format: "auto" },
+        ],
+      },
+      (error, result) => {
+        if (error) reject(error);
+        else resolve(result?.secure_url || "");
+      }
+    );
+    uploadStream.end(buffer);
+  });
+}
+
+async function deleteFromCloudinary(urls: string[]) {
+  for (const url of urls) {
+    try {
+      // Cloudinary URL format: https://res.cloudinary.com/<cloud_name>/image/upload/v<version>/<folder>/<public_id>.<ext>
+      // or with transformations: https://res.cloudinary.com/<cloud_name>/image/upload/<transformations>/v<version>/<folder>/<public_id>.<ext>
+      const urlParts = url.split("/");
+      const uploadIndex = urlParts.findIndex(part => part === "upload");
+      if (uploadIndex === -1) continue;
+      
+      // Get everything after "upload" (skip version if present)
+      let pathParts = urlParts.slice(uploadIndex + 1);
+      if (pathParts[0]?.startsWith("v") && /^v\d+$/.test(pathParts[0])) {
+        pathParts = pathParts.slice(1);
+      }
+      
+      // Join path parts and remove file extension
+      const publicIdWithExt = pathParts.join("/");
+      const publicId = publicIdWithExt.replace(/\.[^/.]+$/, "");
+      
+      if (publicId) {
+        await cloudinary.uploader.destroy(publicId);
+      }
+    } catch (error) {
+      console.error("Failed to delete from Cloudinary:", error);
+    }
+  }
+}
+
 export async function addRoom(formData: FormData) {
   try {
     await requireAdmin();
 
     const name = formData.get("name") as string;
     const description = formData.get("description") as string;
-    const price = formData.get("price") as string;
+    const roomType = formData.get("roomType") as "AC" | "NON_AC";
+    const dayBasePrice = formData.get("dayBasePrice") as string;
+    const dayExtraHourPrice = formData.get("dayExtraHourPrice") as string;
+    const nightBasePrice = formData.get("nightBasePrice") as string;
+    const nightExtraHourPrice = formData.get("nightExtraHourPrice") as string;
     const imageCount = Number(formData.get("image_count")) || 0;
 
-    if (!name || !price || imageCount === 0) {
-      return { error: "Name, price and at least one image are required" };
+    if (!name || !roomType || !dayBasePrice || !dayExtraHourPrice || !nightBasePrice || !nightExtraHourPrice || imageCount === 0) {
+      return { error: "All fields including pricing and at least one image are required" };
     }
 
     const imageFiles: File[] = [];
@@ -44,23 +100,20 @@ export async function addRoom(formData: FormData) {
     }
 
     const imageUrls: string[] = [];
-    const uploadDir = path.join(process.cwd(), UPLOAD_DIR);
-    await mkdir(uploadDir, { recursive: true });
-
     for (const file of imageFiles) {
-      const ext = file.name.split(".").pop();
-      const fileName = `${Date.now()}-${crypto.randomUUID()}.${ext}`;
-      const filePath = path.join(uploadDir, fileName);
-      const buffer = Buffer.from(await file.arrayBuffer());
-      await writeFile(filePath, buffer);
-      imageUrls.push(`/uploads/rooms/${fileName}`);
+      const url = await uploadToCloudinary(file);
+      imageUrls.push(url);
     }
 
     await prisma.room.create({
       data: {
         name,
         description,
-        price: Number(price),
+        roomType,
+        dayBasePrice: Number(dayBasePrice),
+        dayExtraHourPrice: Number(dayExtraHourPrice),
+        nightBasePrice: Number(nightBasePrice),
+        nightExtraHourPrice: Number(nightExtraHourPrice),
         imageUrls: imageUrls,
         isAvailable: true,
       },
@@ -94,13 +147,7 @@ export async function deleteRoom(roomId: string) {
     });
 
     const urls = (room.imageUrls as string[]) ?? [];
-    for (const url of urls) {
-      const filePath = path.join(process.cwd(), "public", url);
-      try {
-        await unlink(filePath);
-      } catch {
-      }
-    }
+    await deleteFromCloudinary(urls);
 
     revalidatePath("/", "layout");
     revalidatePath("/admin");

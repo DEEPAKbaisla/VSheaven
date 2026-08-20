@@ -5,8 +5,12 @@ import { prisma } from "@/lib/prisma/client";
 export interface RoomDB {
   name: string;
   description: string;
+  roomType: "AC" | "NON_AC";
+  dayBasePrice: number;
+  dayExtraHourPrice: number;
+  nightBasePrice: number;
+  nightExtraHourPrice: number;
   image_url: string;
-  price: number;
 }
 
 export async function getRooms(): Promise<RoomDB[]> {
@@ -14,8 +18,12 @@ export async function getRooms(): Promise<RoomDB[]> {
     select: {
       name: true,
       description: true,
+      roomType: true,
+      dayBasePrice: true,
+      dayExtraHourPrice: true,
+      nightBasePrice: true,
+      nightExtraHourPrice: true,
       imageUrls: true,
-      price: true,
     },
     orderBy: { createdAt: "desc" },
     take: 3,
@@ -26,8 +34,12 @@ export async function getRooms(): Promise<RoomDB[]> {
     return {
       name: room.name,
       description: room.description ?? "",
+      roomType: room.roomType,
+      dayBasePrice: Number(room.dayBasePrice),
+      dayExtraHourPrice: Number(room.dayExtraHourPrice),
+      nightBasePrice: Number(room.nightBasePrice),
+      nightExtraHourPrice: Number(room.nightExtraHourPrice),
       image_url: urls[0] ?? "/images/room-1.png",
-      price: Number(room.price),
     };
   });
 }

@@ -6,8 +6,12 @@ export interface RoomDB {
   id: string;
   name: string;
   description: string;
+  roomType: "AC" | "NON_AC";
+  dayBasePrice: number;
+  dayExtraHourPrice: number;
+  nightBasePrice: number;
+  nightExtraHourPrice: number;
   image_urls: string[];
-  price: number;
 }
 
 function parseImageUrls(value: unknown): string[] {
@@ -28,8 +32,12 @@ export async function getAllRooms(): Promise<RoomDB[]> {
       id: true,
       name: true,
       description: true,
+      roomType: true,
+      dayBasePrice: true,
+      dayExtraHourPrice: true,
+      nightBasePrice: true,
+      nightExtraHourPrice: true,
       imageUrls: true,
-      price: true,
     },
     orderBy: { createdAt: "desc" },
   });
@@ -38,8 +46,12 @@ export async function getAllRooms(): Promise<RoomDB[]> {
     id: room.id,
     name: room.name,
     description: room.description ?? "",
+    roomType: room.roomType,
+    dayBasePrice: Number(room.dayBasePrice),
+    dayExtraHourPrice: Number(room.dayExtraHourPrice),
+    nightBasePrice: Number(room.nightBasePrice),
+    nightExtraHourPrice: Number(room.nightExtraHourPrice),
     image_urls: parseImageUrls(room.imageUrls),
-    price: Number(room.price),
   }));
 }
 
@@ -50,8 +62,12 @@ export async function getRoomById(id: string): Promise<RoomDB | null> {
       id: true,
       name: true,
       description: true,
+      roomType: true,
+      dayBasePrice: true,
+      dayExtraHourPrice: true,
+      nightBasePrice: true,
+      nightExtraHourPrice: true,
       imageUrls: true,
-      price: true,
     },
   });
 
@@ -61,7 +77,11 @@ export async function getRoomById(id: string): Promise<RoomDB | null> {
     id: room.id,
     name: room.name,
     description: room.description ?? "",
+    roomType: room.roomType,
+    dayBasePrice: Number(room.dayBasePrice),
+    dayExtraHourPrice: Number(room.dayExtraHourPrice),
+    nightBasePrice: Number(room.nightBasePrice),
+    nightExtraHourPrice: Number(room.nightExtraHourPrice),
     image_urls: parseImageUrls(room.imageUrls),
-    price: Number(room.price),
   };
 }

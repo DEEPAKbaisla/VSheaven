@@ -3,10 +3,11 @@ import { getUserProfile, findUserByEmail } from "@/lib/auth/users";
 
 export async function getCurrentUser() {
   const session = await auth();
-  if (!session?.user?.id && !session?.user?.email) return null;
+  if (!session?.user) return null;
 
   let profile = null;
 
+  // Try to get profile by ID first (if it's a valid UUID)
   if (session?.user?.id) {
     try {
       profile = await getUserProfile(session.user.id);
@@ -15,6 +16,7 @@ export async function getCurrentUser() {
     }
   }
 
+  // Fallback: try to get profile by email from session
   if (!profile && session?.user?.email) {
     try {
       profile = await findUserByEmail(session.user.email);
@@ -23,6 +25,7 @@ export async function getCurrentUser() {
     }
   }
 
+  // If we have a profile from DB, use it
   if (profile) {
     return {
       user: {
@@ -38,6 +41,7 @@ export async function getCurrentUser() {
     };
   }
 
+  // Fallback: use session data directly (includes role from JWT)
   if (session?.user?.role) {
     return {
       user: {

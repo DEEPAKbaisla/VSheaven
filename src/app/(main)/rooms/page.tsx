@@ -6,7 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, Star } from "lucide-react";
+import { ArrowUpRight, Star, Snowflake, Sun, Clock } from "lucide-react";
 import { getAllRooms, type RoomDB } from "@/actions/getrooms";
 
 const Footer = dynamic(() => import("@/components/Footer"), { ssr: false });
@@ -22,6 +22,24 @@ const PremiumDivider = () => (
     </svg>
     <div className="h-[1px] w-12 bg-gradient-to-l from-transparent to-accent/50" />
   </div>
+);
+
+const formatPrice = (price: number) => `₹${price.toLocaleString()}`;
+
+const getRoomTypeBadge = (type: "AC" | "NON_AC") => (
+  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-white/5 border border-white/10">
+    {type === "AC" ? (
+      <>
+        <Snowflake className="w-3 h-3" />
+        AC
+      </>
+    ) : (
+      <>
+        <Sun className="w-3 h-3" />
+        Non-AC
+      </>
+    )}
+  </span>
 );
 
 export default function RoomsPage() {
@@ -111,10 +129,13 @@ export default function RoomsPage() {
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
 
                     <div className="absolute bottom-0 left-0 right-0 p-6">
-                      <div className="flex items-center gap-0.5 mb-2">
-                        {Array.from({ length: 5 }).map((_, i) => (
-                          <Star key={i} className="w-3 h-3 fill-accent text-accent" />
-                        ))}
+                      <div className="flex items-center gap-2 mb-3">
+                        {getRoomTypeBadge(room.roomType)}
+                        <div className="flex items-center gap-0.5">
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <Star key={i} className="w-3 h-3 fill-accent text-accent" />
+                          ))}
+                        </div>
                       </div>
                       <h3 className="text-xl md:text-2xl font-playfair text-white mb-1">
                         {room.name}
@@ -122,10 +143,26 @@ export default function RoomsPage() {
                       <p className="text-white/50 text-sm font-light line-clamp-2 mb-3">
                         {room.description}
                       </p>
+                      <div className="space-y-2 mb-3">
+                        <div className="flex items-center gap-2 text-white/60 text-xs">
+                          <Clock className="w-3 h-3 text-accent" />
+                          <span>Day: 8 AM - 8 PM | Night: 8 PM - 8 AM</span>
+                        </div>
+                        <div className="flex items-center gap-4 text-white/70 text-sm">
+                          <span className="flex items-center gap-1">
+                            <Sun className="w-3 h-3 text-amber-400" />
+                            {formatPrice(room.dayBasePrice)} (6-8h)
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Snowflake className="w-3 h-3 text-blue-400" />
+                            {formatPrice(room.nightBasePrice)} (12h)
+                          </span>
+                        </div>
+                      </div>
                       <div className="flex items-center justify-between">
                         <span className="text-accent text-lg font-playfair">
-                          ₹{room.price}
-                          <span className="text-white/40 text-xs font-inter font-light ml-1">/ night</span>
+                          {formatPrice(room.dayBasePrice)}
+                          <span className="text-white/40 text-xs font-inter font-light ml-1">/ day</span>
                         </span>
                         <span className="text-white/30 text-xs uppercase tracking-wider group-hover:text-accent transition-colors duration-500 inline-flex items-center gap-1">
                           View <ArrowUpRight className="w-3 h-3" />

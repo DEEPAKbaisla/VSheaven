@@ -18,7 +18,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
-import { Car, LayoutDashboard, LogOut, UserRound } from "lucide-react";
+import { Bed, LayoutDashboard, LogOut, UserRound } from "lucide-react";
 import { Button } from "./ui/button";
 
 import { ADMIN_EMAIL } from "@/lib/constants";
@@ -123,7 +123,7 @@ export default function Navbar() {
 
                 <DropdownMenuItem asChild>
                   <Link href="/my-bookings" className="flex items-center gap-2">
-                    <Car className="h-4 w-4" />
+                    <Bed className="h-4 w-4" />
                     My Bookings
                   </Link>
                 </DropdownMenuItem>

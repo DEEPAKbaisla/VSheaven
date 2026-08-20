@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma/client";
+import { RoomType } from "@/generated/prisma/client";
 
 // ── Create Room ──────────────────────────────────────────────────────────
 async function createRoom() {
@@ -6,7 +7,11 @@ async function createRoom() {
     data: {
       name: "Deluxe Suite",
       description: "Spacious room with ocean view",
-      price: 4500,
+      roomType: RoomType.AC,
+      dayBasePrice: 1200,
+      dayExtraHourPrice: 100,
+      nightBasePrice: 1800,
+      nightExtraHourPrice: 100,
       isAvailable: true,
       imageUrls: [
         "https://example.com/img1.jpg",
@@ -27,7 +32,8 @@ async function getAvailableRooms() {
 // ── Create Booking ──────────────────────────────────────────────────────
 async function createBooking(roomId: string, userId: string) {
   const room = await prisma.room.findUniqueOrThrow({ where: { id: roomId } });
-  const totalAmount = Number(room.price);
+  // Use day base price as default for booking calculation
+  const totalAmount = Number(room.dayBasePrice);
   const paidAmount = totalAmount;
   const remainingAmount = totalAmount - paidAmount;
 

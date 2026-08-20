@@ -9,7 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Eye, MoreHorizontal, Trash2 } from "lucide-react";
+import { Eye, MoreHorizontal, Trash2, Snowflake, Sun } from "lucide-react";
 import { deleteRoom, updateRoomAvailability } from "../room-actions";
 import {
   DropdownMenu,
@@ -34,7 +34,11 @@ import { useRouter } from "next/navigation";
 type Room = {
   id: string;
   name: string;
-  price: number;
+  roomType: "AC" | "NON_AC";
+  dayBasePrice: number;
+  dayExtraHourPrice: number;
+  nightBasePrice: number;
+  nightExtraHourPrice: number;
   is_available: boolean;
   image_urls: string[];
 };
@@ -72,13 +76,33 @@ export default function RoomsTable({ rooms }: { rooms: Room[] }) {
     router.refresh();
   };
 
+  const getRoomTypeBadge = (type: "AC" | "NON_AC") => (
+    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-xs font-medium">
+      {type === "AC" ? (
+        <>
+          <Snowflake className="w-3 h-3" />
+          AC
+        </>
+      ) : (
+        <>
+          <Sun className="w-3 h-3" />
+          Non-AC
+        </>
+      )}
+    </span>
+  );
+
+  const formatPrice = (price: number) => `₹${price.toLocaleString()}`;
+
   return (
     <div className="rounded-sm border border-white/5 overflow-hidden">
       <Table>
         <TableHeader>
           <TableRow className="bg-white/[0.04] border-b border-white/5 hover:bg-white/[0.04]">
             <TableHead className="text-white/60 font-medium">Name</TableHead>
-            <TableHead className="text-white/60 font-medium">Price</TableHead>
+            <TableHead className="text-white/60 font-medium">Type</TableHead>
+            <TableHead className="text-white/60 font-medium">Day Pricing</TableHead>
+            <TableHead className="text-white/60 font-medium">Night Pricing</TableHead>
             <TableHead className="text-white/60 font-medium">Image</TableHead>
             <TableHead className="text-white/60 font-medium">Status</TableHead>
             <TableHead className="text-white/60 font-medium text-right">Actions</TableHead>
@@ -87,7 +111,7 @@ export default function RoomsTable({ rooms }: { rooms: Room[] }) {
         <TableBody>
           {rooms.length === 0 && (
             <TableRow className="border-white/5 hover:bg-transparent">
-              <TableCell colSpan={5} className="text-center py-12 text-white/30">
+              <TableCell colSpan={7} className="text-center py-12 text-white/30">
                 No rooms found
               </TableCell>
             </TableRow>
@@ -98,7 +122,19 @@ export default function RoomsTable({ rooms }: { rooms: Room[] }) {
               key={room.id}
               className="border-white/5 hover:bg-white/[0.02] transition-colors">
               <TableCell className="font-medium text-white">{room.name}</TableCell>
-              <TableCell className="text-white/60">₹{room.price}</TableCell>
+              <TableCell>{getRoomTypeBadge(room.roomType)}</TableCell>
+              <TableCell className="text-white/60">
+                <div className="space-y-1 text-sm">
+                  <span>Base: {formatPrice(room.dayBasePrice)} (6-8 hrs)</span>
+                  <span>Extra: {formatPrice(room.dayExtraHourPrice)}/hr</span>
+                </div>
+              </TableCell>
+              <TableCell className="text-white/60">
+                <div className="space-y-1 text-sm">
+                  <span>Base: {formatPrice(room.nightBasePrice)} (12 hrs)</span>
+                  <span>Extra: {formatPrice(room.nightExtraHourPrice)}/hr</span>
+                </div>
+              </TableCell>
               <TableCell>
                 {room.image_urls?.length > 0 ? (
                   <img

@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { ArrowUpRight, Check, ArrowLeft } from "lucide-react";
+import { ArrowUpRight, Check, ArrowLeft, Snowflake, Sun, Clock } from "lucide-react";
 import { getRoomById, type RoomDB } from "@/actions/getrooms";
 
 const Footer = dynamic(() => import("@/components/Footer"), { ssr: false });
@@ -23,6 +23,24 @@ const amenities = [
 interface Props {
   params: Promise<{ id: string }>;
 }
+
+const formatPrice = (price: number) => `₹${price.toLocaleString()}`;
+
+const getRoomTypeLabel = (type: "AC" | "NON_AC") => (
+  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-sm text-sm font-medium bg-white/5 border border-white/10">
+    {type === "AC" ? (
+      <>
+        <Snowflake className="w-4 h-4" />
+        AC Room
+      </>
+    ) : (
+      <>
+        <Sun className="w-4 h-4" />
+        Non-AC Room
+      </>
+    )}
+  </span>
+);
 
 export default function RoomDetailPage({ params }: Props) {
   const [room, setRoom] = useState<RoomDB | null>(null);
@@ -86,9 +104,12 @@ export default function RoomDetailPage({ params }: Props) {
               className="inline-flex items-center gap-2 text-white/40 hover:text-accent transition-colors text-sm mb-3">
               <ArrowLeft className="w-4 h-4" /> Back to Rooms
             </Link>
-            <h1 className="text-3xl md:text-5xl font-playfair text-white">
-              {room.name}
-            </h1>
+            <div className="flex items-center gap-3 mb-2">
+              <h1 className="text-3xl md:text-5xl font-playfair text-white">
+                {room.name}
+              </h1>
+              {getRoomTypeLabel(room.roomType)}
+            </div>
           </motion.div>
         </div>
       </section>
@@ -130,14 +151,60 @@ export default function RoomDetailPage({ params }: Props) {
               <div className="p-6 lg:p-8 rounded-sm border border-white/5 bg-white/[0.02] backdrop-blur-sm relative overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-br from-accent/5 via-transparent to-transparent pointer-events-none" />
 
-                <p className="text-white/50 font-light leading-relaxed mb-4 relative">
+                <p className="text-white/50 font-light leading-relaxed mb-6 relative">
                   {room.description}
                 </p>
 
+                {/* Pricing Breakdown */}
+                <div className="mb-6 p-5 rounded-sm border border-white/5 bg-white/[0.02]">
+                  <h3 className="text-lg font-playfair text-white mb-4 flex items-center gap-2">
+                    <Clock className="w-5 h-5 text-accent" />
+                    Pricing Details
+                  </h3>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    {/* Day Pricing */}
+                    <div className="p-4 rounded-sm bg-base-950/50 border border-white/5">
+                      <div className="flex items-center gap-2 text-white/60 text-sm mb-2">
+                        <Sun className="w-4 h-4 text-amber-400" />
+                        <span className="font-medium text-white">Day Time (8 AM - 8 PM)</span>
+                      </div>
+                      <div className="space-y-2 text-sm">
+                        <div className="flex justify-between text-white/70">
+                          <span>Base Price (6-8 hrs)</span>
+                          <span className="text-accent font-medium">{formatPrice(room.dayBasePrice)}</span>
+                        </div>
+                        <div className="flex justify-between text-white/70">
+                          <span>Extra Hour</span>
+                          <span className="text-accent font-medium">{formatPrice(room.dayExtraHourPrice)}/hr</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Night Pricing */}
+                    <div className="p-4 rounded-sm bg-base-950/50 border border-white/5">
+                      <div className="flex items-center gap-2 text-white/60 text-sm mb-2">
+                        <Snowflake className="w-4 h-4 text-blue-400" />
+                        <span className="font-medium text-white">Night Time (8 PM - 8 AM)</span>
+                      </div>
+                      <div className="space-y-2 text-sm">
+                        <div className="flex justify-between text-white/70">
+                          <span>Base Price (12 hrs)</span>
+                          <span className="text-accent font-medium">{formatPrice(room.nightBasePrice)}</span>
+                        </div>
+                        <div className="flex justify-between text-white/70">
+                          <span>Extra Hour</span>
+                          <span className="text-accent font-medium">{formatPrice(room.nightExtraHourPrice)}/hr</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
                 <div className="flex items-center justify-between mb-5 relative">
                   <div>
-                    <span className="text-4xl font-playfair text-accent">₹{room.price}</span>
-                    <span className="text-white/40 text-sm font-inter font-light ml-2">/ night</span>
+                    <span className="text-4xl font-playfair text-accent">{formatPrice(room.dayBasePrice)}</span>
+                    <span className="text-white/40 text-sm font-inter font-light ml-2">/ day (6-8 hrs)</span>
                   </div>
                 </div>
 

@@ -135,6 +135,12 @@ export async function upsertOAuthUser({
 }
 
 export async function getUserProfile(userId: string): Promise<ProfileUser | null> {
+  // Validate UUID format before querying
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuidRegex.test(userId)) {
+    return null;
+  }
+
   const user = await prisma.profile.findUnique({
     where: { id: userId },
     select: {

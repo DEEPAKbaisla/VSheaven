@@ -11,6 +11,11 @@ enum Role {
   USER
 }
 
+enum RoomType {
+  AC
+  NON_AC
+}
+
 model Profile {
   id           String    @id @default(uuid()) @db.Uuid
   email        String    @unique
@@ -25,14 +30,18 @@ model Profile {
 }
 
 model Room {
-  id          String    @id @default(uuid()) @db.Uuid
-  name        String
-  description String
-  price       Decimal
-  isAvailable Boolean   @default(true)
-  imageUrls   Json
-  createdAt   DateTime  @default(now())
-  bookings    Booking[]
+  id                    String    @id @default(uuid()) @db.Uuid
+  name                  String
+  description           String
+  roomType              RoomType  @default(AC)
+  dayBasePrice          Decimal   @default(1200)
+  dayExtraHourPrice     Decimal   @default(100)
+  nightBasePrice        Decimal   @default(1800)
+  nightExtraHourPrice   Decimal   @default(50)
+  isAvailable           Boolean   @default(true)
+  imageUrls             Json
+  createdAt             DateTime  @default(now())
+  bookings              Booking[]
 
   @@map("rooms")
 }

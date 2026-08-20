@@ -39,8 +39,12 @@ const defaultRooms: RoomUI[] = [
 interface RoomDB {
   name: string;
   description: string;
+  roomType: "AC" | "NON_AC";
+  dayBasePrice: number;
+  dayExtraHourPrice: number;
+  nightBasePrice: number;
+  nightExtraHourPrice: number;
   image_url: string;
-  price: number;
 }
 
 function StarRating({ rating = 5 }: { rating?: number }) {
@@ -73,7 +77,7 @@ export default function RoomCarousel() {
             title: room.name,
             description: room.description,
             image: room.image_url,
-            price: `₹${room.price}`,
+            price: `₹${room.dayBasePrice.toLocaleString()}`,
           }))
         );
       } else {

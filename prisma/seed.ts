@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { PrismaClient, Role } from "@/generated/prisma/client";
+import { PrismaClient, Role, RoomType } from "@/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 const adapter = new PrismaPg({
@@ -28,7 +28,11 @@ async function main() {
       id: "9c87ef69-ec1f-41f3-85a2-15d6763d626c",
       name: "Room 201",
       description: "best h mst tv dekho tv b h",
-      price: 2100,
+      roomType: RoomType.AC,
+      dayBasePrice: 1200,
+      dayExtraHourPrice: 100,
+      nightBasePrice: 1800,
+      nightExtraHourPrice: 100,
       isAvailable: true,
       imageUrls: [
         "https://gaxwnmsppxkrxrazbxxx.supabase.co/storage/v1/object/public/room-images/1769603479346-ea9a6b7b-76e1-4ecb-875f-7fc7de180b42.png",
@@ -44,7 +48,11 @@ async function main() {
       id: "adcdbe27-7ea9-429b-8c68-88ae826cb4fa",
       name: "Room 202",
       description: "best h with tv and best color",
-      price: 2400,
+      roomType: RoomType.NON_AC,
+      dayBasePrice: 800,
+      dayExtraHourPrice: 50,
+      nightBasePrice: 1400,
+      nightExtraHourPrice: 50,
       isAvailable: true,
       imageUrls: [
         "https://gaxwnmsppxkrxrazbxxx.supabase.co/storage/v1/object/public/room-images/1769605428548-af77ba9a-cb38-4933-a809-cb6c7691f999.jpeg",
